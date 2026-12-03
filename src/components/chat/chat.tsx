@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { memo, MutableRefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import useMobileAppKeyboard from "../../hooks/use-mobile-app-keyboard";
 import { useTranslation } from "react-i18next";
 import { Resizable, ResizeCallback } from "re-resizable";
 import useChatSelector from "../../hooks/use-chat-selector";
@@ -174,6 +175,7 @@ const Chat = ({ triggerRef }: ChatProps): JSX.Element => {
       }
     };
   }, [isMobileLayout]);
+  useMobileAppKeyboard(chatRef, isMobileLayout);
 
   useEffect(() => {
     if(!widgetConfig.showIdleWarningMessage) {
