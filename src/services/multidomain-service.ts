@@ -13,4 +13,4 @@ export const getMultiDomainPath = (): string => {
     return (isMultiDomainEnabled ? getDomain() : 'none').toString();
 }
 
-export const getMultiDomainParams = (): { domain: string } => ({ domain: getMultiDomainPath() });
+export const getMultiDomainParams = (): { readonly domain: string } => ({ domain: getMultiDomainPath() });
