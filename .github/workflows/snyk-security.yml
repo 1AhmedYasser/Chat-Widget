@@ -24,15 +24,6 @@ jobs:
         # In this case we want to upload the SAST issues to GitHub Code Scanning
         uses: snyk/actions/setup@806182742461562b67788a64410098c9d9b96adb
 
-        # Application dependencies
-      - uses: actions/setup-node@v3.9.1
-        with:
-          node-version: 24.24.0
-
-        env:
-          # This is where you will need to introduce the Snyk API token created with your Snyk account
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-
         # Authenticate Snyk
         # Use || true to not fail the pipeline
       - name: Snyk Auth
@@ -45,7 +36,7 @@ jobs:
 
         # Install Dependencies
       - name: Install Dependencies
-        run: npm pkg set scripts.prepare=" " && npm install --legacy-peer-deps
+        uses: ./.github/actions/pnpm-install
 
         # Runs Snyk Open Source (SCA) analysis and uploads result to Snyk.
       - name: Snyk Open Source monitor

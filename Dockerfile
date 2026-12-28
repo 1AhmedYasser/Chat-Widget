@@ -4,13 +4,14 @@ ARG nginx_version=nginx:1.26.0-alpine
 
 FROM $node_version AS image
 WORKDIR /usr/app
-COPY ./package.json ./package-lock.json ./
+RUN corepack enable pnpm
+COPY ./package.json ./pnpm-lock.yaml ./
 
 FROM image AS build
 RUN npm pkg set scripts.prepare=" "
-RUN npm ci --legacy-peer-deps
+RUN pnpm install --frozen-lockfile
 COPY . .
-RUN npm run webpack
+RUN pnpm run webpack
 
 FROM $nginx_version
 COPY ./nginx/http-nginx.conf /etc/nginx/conf.d/default.conf
