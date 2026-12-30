@@ -16,9 +16,11 @@ workflows:
         - 'docker/setup-buildx-action@v4.4.0'
     '.github/workflows/parity.yml':
         - 'actions/checkout@v6.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
     '.github/workflows/snyk-security.yml':
         - 'actions/checkout@v6.1.0'
+        - 'actions/setup-node@v3.9.1'
         - 'github/codeql-action@v2'
         - 'snyk/actions@806182742461562b67788a64410098c9d9b96adb'
     '.github/workflows/sonarcloud.yml':
@@ -38,6 +40,11 @@ dependencies:
         commit: 'sha1-d23441a48e516b6c34aea4fa41551a30e30af803'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/setup-node@v3.9.1':
+        ref: 'v3.9.1'
+        commit: 'sha1-3235b876344d2a9aa001b8d1453c930bba69e610'
+        owner_id: 44036562
+        repo_id: 189476904
     'actions/setup-node@v7.2.0':
         ref: 'v7.2.0'
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'

@@ -1,6 +1,6 @@
 # Parity suite
 
-These Playwright specs record how the current widget behaves. The rebuilt widget must pass the same specs (see [docs/restructure](../docs/restructure/README.md)).
+These Playwright specs record how the current widget behaves. The rebuilt widget must pass the same specs (see [docs/restructure](../../docs/restructure/README.md)).
 
 Each spec checks three things:
 
@@ -10,16 +10,25 @@ Each spec checks three things:
 
 ## Running
 
+By default the suite runs against the current widget, built into the repository's `dist/` folder. That build still uses npm, from the repository root:
+
 ```sh
-pnpm webpack            # build the bundle under test into dist/
-pnpm e2e                # run the suite
-pnpm e2e:docker         # run it in the CI image (needed for screenshot checks)
+npm ci --legacy-peer-deps
+npm run webpack
 ```
 
-To run the specs against another build, point `PARITY_BUNDLE_DIR` at its output folder. It must contain `widget_bundle.js`.
+Then, from `widget-restructure/`:
 
 ```sh
-PARITY_BUNDLE_DIR=path/to/new/dist pnpm e2e
+pnpm install
+pnpm e2e                # run the suite
+pnpm e2e:docker         # build the current widget and run the suite in the CI image (needed for screenshot checks)
+```
+
+To run the specs against another build, point `PARITY_BUNDLE_DIR` at its output folder. It must contain `widget_bundle.js`. The path is relative to `widget-restructure/`.
+
+```sh
+PARITY_BUNDLE_DIR=dist pnpm e2e
 ```
 
 ### Screenshots
@@ -48,7 +57,7 @@ Each test starts its own server (`support/mock-backend.ts`). It serves:
 | `/<page>.html` | a host page from `pages/`, with `window._env_` injected |
 | `/widget_bundle.js`, chunks, `static/` | the bundle under test |
 | `/backoffice/...` | a small stateful Ruuter mock. Every request is recorded. |
-| `/public/v1/notifications/events` | the notifications SSE stream. The test pushes events with `backend.pushMessage()`. |
+| `/public/v1/notifications/events` | the notifications SSE stream. The test pushes events with `backend.pushMessage()`. The bot's auto-reply waits until the chat's stream is open, so it always arrives the same way. |
 
 The browser clock is frozen at `FIXED_NOW` (Tuesday 3 March 2026, 10:00 in Tallinn), so timestamps and holiday lists are the same on every run. Specs move it forward with `advanceClock()`, because the widget tells messages apart by their timestamp.
 
@@ -78,7 +87,7 @@ The specs record these as they are today. Some may be bugs; they are recorded so
 
 - **Text feedback can't be reached.** The widget-config reducer always sets `feedbackNoticeActive` to `false`, so no feedback text field is shown and `/chats/feedbacks/text` is never called.
 - **Read receipts.** When a CSA message is shown, the widget posts a `message-read` event to `/chats/messages/add`.
-- **`/tim/add-key`** is called after every `/chats/init` (from `src/store/middlewares/chatApiListener.ts`).
+- **`/tim/add-key`** is called after every `/chats/init` (from `src/store/middlewares/chatApiListener.ts` in the current widget).
 - **Ended chats are restored.** A stored chat id whose chat has ended opens the window in its ended state: old messages, input disabled, only a close button.
 - **Minimise after full screen** posts `{ isOpened: false, isFullScreen: true }` to the host page.
 - **The notifications URL path is dropped.** The SDK resolves `/public/v1/notifications/events` against `NOTIFICATION_NODE_URL`, so any path in that URL is ignored.

@@ -49,7 +49,7 @@ interface HandlerResult {
 
 const ROOT = resolve(__dirname, '..', '..');
 const PAGES_DIR = resolve(__dirname, '..', 'pages');
-const BUNDLE_DIR = resolve(ROOT, process.env.PARITY_BUNDLE_DIR ?? 'dist');
+const BUNDLE_DIR = resolve(ROOT, process.env.PARITY_BUNDLE_DIR ?? '../dist');
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -81,7 +81,7 @@ const offsetTime = (seconds: number): string => new Date(Date.parse(FIXED_NOW) +
 
 export class MockBackend {
   private server: Server;
-  private sseClients = new Set<ServerResponse>();
+  private sseClients = new Map<ServerResponse, string | null>();
   private sockets = new Set<Socket>();
   private overrides = new Map<string, Handler>();
   private messageCounter = 0;
@@ -118,7 +118,7 @@ export class MockBackend {
   }
 
   async stop(): Promise<void> {
-    this.sseClients.forEach((client) => client.end());
+    this.sseClients.forEach((_chatId, client) => client.end());
     this.sseClients.clear();
     this.sockets.forEach((socket) => socket.destroy());
     await new Promise<void>((done) => this.server.close(() => done()));
@@ -187,7 +187,7 @@ export class MockBackend {
 
   sendEvent(event: string, data: unknown): void {
     const frame = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-    this.sseClients.forEach((client) => client.write(frame));
+    this.sseClients.forEach((_chatId, client) => client.write(frame));
   }
 
   notify(chatId: string, event: string, payload: Record<string, unknown>): void {
@@ -202,6 +202,15 @@ export class MockBackend {
 
   get openStreams(): number {
     return this.sseClients.size;
+  }
+
+  async waitForStream(chatId: string, timeoutMs = 10_000): Promise<boolean> {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      if ([...this.sseClients.values()].includes(chatId)) return true;
+      await new Promise((done) => setTimeout(done, 25));
+    }
+    return false;
   }
 
   async waitForQuiet(quietMs = 750, timeoutMs = 10_000): Promise<void> {
@@ -252,7 +261,7 @@ export class MockBackend {
       Connection: 'keep-alive',
     });
     res.write(': connected\n\n');
-    this.sseClients.add(res);
+    this.sseClients.set(res, new URL(req.url ?? '/', 'http://localhost').searchParams.get('chatUuid'));
     req.on('close', () => this.sseClients.delete(res));
   }
 
@@ -387,9 +396,11 @@ const storeEndUserMessage = (backend: MockBackend, chat: ChatRecord, message: Re
 const replyLater = (backend: MockBackend, chat: ChatRecord): void => {
   if (!backend.autoReply) return;
   const reply = backend.autoReply;
-  setTimeout(() => {
-    if (chat.status === 'OPEN') backend.pushMessage(chat.id, { content: reply, authorRole: 'buerokratt' });
-  }, 100);
+  void backend.waitForStream(chat.id).then(() => {
+    setTimeout(() => {
+      if (chat.status === 'OPEN') backend.pushMessage(chat.id, { content: reply, authorRole: 'buerokratt' });
+    }, 100);
+  });
 };
 
 const defaultRuuter: Record<string, Handler> = {

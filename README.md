@@ -2,16 +2,9 @@
 
 ## Available Scripts
 
-The project uses [pnpm](https://pnpm.io). The version is pinned in the `packageManager` field of `package.json`.
-Install dependencies with:
-
-```
-pnpm install --frozen-lockfile
-```
-
 In the project directory, you can run:
 
-### `pnpm start`
+### `npm start`
 
 Runs the app in the development mode.\
 Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
@@ -19,31 +12,25 @@ Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 The page will reload if you make edits.\
 You will also see any lint errors in the console.
 
-### `pnpm test`
+### `npm test`
 
 Launches the test runner in the interactive watch mode.\
 See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
-### `pnpm test:coverage`
+### `npm test:coverage`
 
 Launches the test runner and displays code coverage
 
-### `pnpm build`
+### `npm run build`
 
 Builds the app for production to the `build` folder.\
 It correctly bundles React in production mode and optimizes the build for the best performance.
 
 The build is minified and the filenames include the hashes.\
 
-### `pnpm webpack`
+### `npm run webpack`
 
 Bundles the app into a single bundle named `widget_bundle.js` for easy embedding
-
-### `pnpm e2e`
-
-Runs the Playwright parity suite in `e2e/` against the bundle in `dist/` (run `pnpm webpack` first).
-It checks the recorded Ruuter contract, the main user flows and the screenshot baselines.
-`pnpm e2e:docker` runs it in the same Linux image as CI. See [e2e/README.md](e2e/README.md).
 
 ## Snippet embedding
 
